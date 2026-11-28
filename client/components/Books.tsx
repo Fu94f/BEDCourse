@@ -1,6 +1,9 @@
 import { useEffect, useState } from "react";
 import axios from "axios";
+import { z } from "zod";
+import { bookFormSchema } from "../src/schema";
 import type { Book, Author } from "../types";
+
 
 function Books() {
   const [books, setBooks] = useState<Book[]>([]);
@@ -9,6 +12,7 @@ function Books() {
   const [genre, setGenre] = useState("");
   const [publishedYear, setPublishedYear] = useState("");
   const [authorId, setAuthorId] = useState("");
+  const [errors, setErrors] = useState<Record<string, string[] | undefined>>({});
 
   const fetchBooks = async () => {
     const response = await axios.get("http://localhost:3000/books");
@@ -21,20 +25,29 @@ function Books() {
   };
 
   const handleSubmit = async (event: React.FormEvent) => {
-    event.preventDefault(); 
-    await axios.post("http://localhost:3000/books", {
-      title,
-      genre,
-      published_year: Number(publishedYear),
-      author_id: Number(authorId),
-    });
+  event.preventDefault();
 
-    await fetchBooks();
-    setTitle("");
-    setGenre("");
-    setPublishedYear("");
-    setAuthorId("");
-  };
+  const result = bookFormSchema.safeParse({
+    title,
+    genre,
+    published_year: publishedYear,
+    author_id: authorId,
+  });
+
+  if (!result.success) {
+    setErrors(z.flattenError(result.error).fieldErrors);
+    return;
+  }
+
+  setErrors({});
+  await axios.post("http://localhost:3000/books", result.data);
+  await fetchBooks();
+  setTitle("");
+  setGenre("");
+  setPublishedYear("");
+  setAuthorId("");
+};
+
 
   useEffect(() => {
     fetchBooks();
@@ -46,14 +59,50 @@ function Books() {
     <div className="container">
       <h2>{books.length} books in the library</h2>
       <form onSubmit={handleSubmit}>
-        <input placeholder="Title"value={title} onChange={(event) => setTitle(event.target.value)}/>
-        <input placeholder="Genre" value={genre} onChange={(event) => setGenre(event.target.value)}/>
-        <input type="number"placeholder="Published year" value={publishedYear} onChange={(event) => setPublishedYear(event.target.value)}/>
-        
-        <select value={authorId} onChange={(event) => setAuthorId(event.target.value)}>
-          <option value="">Choose an author</option>{authors.map((author) => (
-          <option key={author.id} value={author.id}>{author.name}</option>))}
-        </select>
+         <div>
+          <input placeholder="Title"
+            value={title}
+            onChange={(event) => setTitle(event.target.value)}
+          />
+          {errors.title && <p style={{ color: "red" }}>{errors.title[0]}</p>}
+        </div>
+
+        <div>
+          <input placeholder="Genre"
+            value={genre}
+            onChange={(event) => setGenre(event.target.value)}
+          />
+          {errors.genre && <p style={{ color: "red" }}>{errors.genre[0]}</p>}
+        </div>
+
+        <div>
+          <input type="number"
+            placeholder="Published year"
+            value={publishedYear}
+            onChange={(event) => setPublishedYear(event.target.value)}
+          />
+          {errors.published_year && (
+            <p style={{ color: "red" }}>{errors.published_year[0]}</p>
+          )}
+        </div>
+
+        <div>
+          <select value={authorId}
+            onChange={(event) => setAuthorId(event.target.value)}
+          >
+            <option value=""> Choose an author</option>
+            {authors.map((author) => (
+              <option key={author.id} value={author.id}>
+                {author.name}
+              </option>
+            ))}
+          </select>
+          {errors.author_id && (
+            <p style={{ color: "red" }}>{errors.author_id[0]}</p>
+          )}
+        </div>
+
+
         
         <button type="submit">Add book</button>
       </form>
