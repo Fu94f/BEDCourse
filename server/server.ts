@@ -8,7 +8,7 @@ import Book from "./models/book";
 import Member from "./models/member";
 import Loan from "./models/loan";
 import { z } from "zod";
-import { bookSchema } from "./schemas";
+import { bookSchema, idParamSchema} from "./schemas";
 
 
 Author.hasMany(Book, { foreignKey: "author_id" });
@@ -75,28 +75,27 @@ app.post('/books', async (req: Request, res: Response) =>{
 
 //PUT book
 app.put('/books/:id', async (req: Request, res: Response) =>{
-    const id = Number(req.params.id);
-    const{ title, genre, published_year} = req.body;
-
-    if (!Number.isInteger(id) || id <= 0) {
-        return res.status(400).send("ID must be a number");
+   const idResult = idParamSchema.safeParse(req.params);
+   const bodyResult = bookSchema.safeParse(req.body);
+   
+    if (!idResult.success) {
+     return res.status(400).json(z.flattenError(idResult.error).fieldErrors);
     }
 
-    if (!title) {
-        return res.status(400).send("Title is required");
+    if (!bodyResult.success) {
+      return res.status(400).json(z.flattenError(bodyResult.error).fieldErrors);
     }
 
     try {
-        const book = await Book.findByPk(id);
+        const book = await Book.findByPk(idResult.data.id);
         
         if (!book) {
             return res.status(404).send("Book not found");
         }
-        await book.update({ title, genre, published_year });
-        res.json(book);
+        await book.update(bodyResult.data);
+        res.status(200).json(book);
     } catch (error) {
         res.status(500).send(error instanceof Error ? error.message : "Unknown error");
-        
     }
 });
 
