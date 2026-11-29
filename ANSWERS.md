@@ -42,7 +42,17 @@ React needs a key to identify each item in a list and keep track of changes when
 
 If I remove the empty array [], useEffect will run after every render. Since fetching data updates the state and causes another render, this can create an infinite loop of API requests.
 
+## Ex 4
 
+## Question: What does event.preventDefault() do? Remove it and test. What happens, and why?
+
+`event.preventDefault()` stops the browser from doing its default action like in this case, the browser would send the form to a web address and reload. When I remove `preventDefault()`, the page reloads and everything typed in disappears. The code never sent the book to the API. 
+
+## Question: Why does the dropdown use the author's id as value and not the name? What could go wrong if the user typed the author_id by hand?
+
+The database links a book to its author through the author_id column, so the API needs the id (since it is always unique) so the id correspond to exactly one author. With a dropdown, we avoid typos, or that the user uses text instead of numbers or any other chance that the request would fail or that a book is linked with the wrong author. The user can only choose authors that really exist while the code uses the id.
+
+## Question: Your book rules now live in two places: src/schemas.ts in the API and client/src/schemas.ts in the client. What could go wrong when someone changes one and forgets the other? Can you think of a way to keep them in one place?
 
 
 

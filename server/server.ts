@@ -7,6 +7,8 @@ import Author from "./models/author";
 import Book from "./models/book";
 import Member from "./models/member";
 import Loan from "./models/loan";
+import { z } from "zod";
+import { bookSchema } from "./schemas";
 
 
 Author.hasMany(Book, { foreignKey: "author_id" });
@@ -56,10 +58,14 @@ app.get('/books/:id', async (req: Request, res: Response) =>{
 
 //POST book
 app.post('/books', async (req: Request, res: Response) =>{
-    const{ title, genre, published_year, author_id } = req.body;
+    const result = bookSchema.safeParse(req.body);
+
+    if (!result.success) {
+        return res.status(400).json(z.flattenError(result.error).fieldErrors);
+    }
 
     try {
-        const book = await Book.create({ title, genre, published_year, author_id });
+        const book = await Book.create(result.data);
         res.status(201).json(book);
         
     } catch (error) {
