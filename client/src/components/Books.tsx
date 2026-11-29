@@ -58,8 +58,18 @@ function Books() {
     if (!window.confirm(`Are you sure you want to delete "${book.title}" by ${book.Author?.name} ?`)) {
      return;
     }
-    await axios.delete(`http://localhost:3000/books/${book.id}`);
-    setBooks(books.filter((b) => b.id !== book.id));
+
+    try {
+     await axios.delete(`http://localhost:3000/books/${book.id}`);
+     setBooks(books.filter((b) => b.id !== book.id));
+    } catch (error) {
+      if (axios.isAxiosError(error) && error.response?.status === 409) {
+        window.alert(`"${book.title}" by ${book.Author?.name} has a loan and cannot be deleted.`);
+      } else {
+        window.alert("Something went wrong. The book was not deleted.");
+      }
+    }
+
   };
 
 
@@ -112,7 +122,7 @@ function Books() {
 
 
         
-        <button type="submit">Add book</button>
+        <button type="submit"> Add book</button>
       </form>
 
       <ul>

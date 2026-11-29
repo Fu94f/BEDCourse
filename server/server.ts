@@ -114,6 +114,13 @@ app.delete('/books/:id', async (req: Request, res: Response) =>{
         if (!book) {
             return res.status(404).send("Book not found");
         }
+
+        const loanCount = await Loan.count({ where: { book_id: id } });
+
+        if (loanCount > 0) {
+          return res.status(409).send("Book has a loan and cannot be deleted");
+        }
+        
         await book.destroy();
         res.json(book);
     } catch (error) {

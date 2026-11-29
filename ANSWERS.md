@@ -55,4 +55,22 @@ The database links a book to its author through the author_id column, so the API
 ## Question: Your book rules now live in two places: src/schemas.ts in the API and client/src/schemas.ts in the client. What could go wrong when someone changes one and forgets the other? Can you think of a way to keep them in one place?
 
 
+## Now try to delete a book that has a loan (create one with POST /loans first). What happens? Look at the API terminal, the browser console and Sentry.
+
+I have improved DELETE/books/:id so that it refuse to delete the item when the book has a loan to prevent that that data regarding the loan gets deleted.
+I have added a check that asks the database how many loans point to a book and if there is at least one, the route stops with 409 (conflict),a message, and destroy() never runs.
+
+I have also updated handleDelete , wrapping the request in a try/catch and aadding an Axios error that throws when the API answers with a failure status.When it is 409, which is the status the API uses when a book still has a loan, the user sees a specific message saying that this book has a loan and cannot be deleted. For any other failure, such as a server problem, there is a general message to warn the user thast the book was not deleted.
+
+## Question: Explain what books.filter((book) => book.id !== id) does, step by step. Why do we make a new array instead of removing the book from the old one?
+
+The `filter` method goes through the `books` array one at a time and runs the function `book.id !== id`, which answers (true or false)if the book is different from the one deleted. Then keeps or leaves out the book accordingly, and it returns the new array. So the result is a list with all the books except the deleted one. Then `setBooks` puts this new array in the state, and React shows the page without that book.
+
+We need to make a new array because React decides to redraw by comparing the old state with the new state. If we removed the book from the old array, the array would still be the same object in memory while a new array is always seen as a change.
+
+## Question: What happened when you deleted a book with a loan, and why? What should the user see on the page in that case?
+
+Before updating DELETE, the book was deleted without any error, the page updated, and (after I check the table) the loan was removed.API simply ran `book.destroy()` and my database allowed it. This is a problem in a library, because the record of who borrowed the book is lost or broken without warnings.
+
+In this case the user should see a clear message that the book has a loan and cannot be deleted, and the book should stay in the list. To do this, I fixed the code so that the book is removed from the list only after the API has really deleted it.
 
