@@ -55,6 +55,8 @@ The database links a book to its author through the author_id column, so the API
 ## Question: Your book rules now live in two places: src/schemas.ts in the API and client/src/schemas.ts in the client. What could go wrong when someone changes one and forgets the other? Can you think of a way to keep them in one place?
 
 
+## Ex 5
+
 ## Now try to delete a book that has a loan (create one with POST /loans first). What happens? Look at the API terminal, the browser console and Sentry.
 
 I have improved DELETE/books/:id so that it refuse to delete the item when the book has a loan to prevent that that data regarding the loan gets deleted.
@@ -78,11 +80,9 @@ In this case the user should see a clear message that the book has a loan and ca
 
 ## Question: What's the difference between PUT and PATCH? What happens with PUT if the client forgets to send genre? And with PATCH?
 
-PUT replaces the whole object
-PATCH is a partial up date so it modifies only the parts selected.
+PUT replaces the whole object, PATCH is a partial up date so it modifies only the parts selected.
 With PUT, a missing filed is an error. In Insomnia the API answered 400 and a message that genre is missing.
 With PATCH, a missing fild is fine, the book keeps its old genre.(There is no Patch in this project).
-
 
 ## Question: Why does the edit form fit PUT better than PATCH? Can you think of a button on the page where PATCH would fit better?
 
