@@ -8,11 +8,22 @@ import type { Book, Author } from "../../types";
 function Books() {
   const [books, setBooks] = useState<Book[]>([]);
   const [authors, setAuthors] = useState<Author[]>([]);
+
+  // add 
   const [title, setTitle] = useState("");
   const [genre, setGenre] = useState("");
   const [publishedYear, setPublishedYear] = useState("");
   const [authorId, setAuthorId] = useState("");
   const [errors, setErrors] = useState<Record<string, string[] | undefined>>({});
+
+  // edit
+  const [editingId, setEditingId] = useState<number | null>(null);
+  const [editTitle, setEditTitle] = useState("");
+  const [editGenre, setEditGenre] = useState("");
+  const [editYear, setEditYear] = useState("");
+  const [editAuthorId, setEditAuthorId] = useState("");
+  const [editErrors, setEditErrors] = useState<Record<string, string[] | undefined>>({});
+
 
   const fetchBooks = async () => {
     const response = await axios.get("http://localhost:3000/books");
@@ -72,6 +83,39 @@ function Books() {
 
   };
 
+  const handleEdit = (book: Book) => {
+    setEditingId(book.id);
+    setEditTitle(book.title);
+    setEditGenre(book.genre);
+    setEditYear(String(book.published_year));
+    setEditAuthorId(String(book.author_id));
+    setEditErrors({});
+  };
+
+  const handleCancel = () => {
+    setEditingId(null);
+    setEditErrors({});
+  };
+
+  const handleSave = async (id: number) => {
+    const result = bookFormSchema.safeParse({
+      title: editTitle,
+      genre: editGenre,
+      published_year: editYear,
+      author_id: editAuthorId,
+    });
+
+    if (!result.success) {
+      setEditErrors(z.flattenError(result.error).fieldErrors);
+      return;
+    }
+
+    await axios.put(`http://localhost:3000/books/${id}`, result.data);
+    await fetchBooks();
+    setEditingId(null);
+    setEditErrors({});
+  };
+
 
   return (
     <div className="container">
@@ -120,21 +164,68 @@ function Books() {
           )}
         </div>
 
-
-        
         <button type="submit"> Add book</button>
       </form>
 
-      <ul>
-        {books.map((book) => (
-          <li key={book.id}>
-            {book.title} by {book.Author?.name} ({book.published_year}){" "}
-            <button onClick={() => handleDelete(book)}>Delete</button>
+      <h2>{books.length} books in the library</h2>
+      <ul>{books.map((book) => (
+          <li key={book.id}> {editingId === book.id ? (
+            <div>
+              <input
+                value={editTitle}
+                onChange={(event) => setEditTitle(event.target.value)}
+              />
+                {editErrors.title && (
+                  <p style={{ color: "red" }}>{editErrors.title[0]}</p>
+                )}
+
+              <input
+                value={editGenre}
+                onChange={(event) => setEditGenre(event.target.value)}
+              />
+                {editErrors.genre && (
+                  <p style={{ color: "red" }}>{editErrors.genre[0]}</p>
+                )}
+
+              <input
+                type="number"
+                value={editYear}
+                onChange={(event) => setEditYear(event.target.value)}
+              />
+                {editErrors.published_year && (
+                  <p style={{ color: "red" }}>{editErrors.published_year[0]}</p>
+                )}
+
+              <select
+                value={editAuthorId}
+                onChange={(event) => setEditAuthorId(event.target.value)}
+              >
+                <option value=""> Choose an author </option>
+                  {authors.map((author) => (
+                <option key={author.id} value={author.id}>
+                      {author.name}
+                    </option>
+                  ))}
+              </select> {editErrors.author_id && (
+                  <p style={{ color: "red" }}>{editErrors.author_id[0]}</p>
+                )}
+
+                <button type="button" onClick={() => handleSave(book.id)}>Save</button>{" "}
+                <button type="button" onClick={handleCancel}>Cancel</button>
+            </div>
+            ) : (
+              <>
+                {book.title} by {book.Author?.name} ({book.published_year}){" "}
+                <button onClick={() => handleEdit(book)}>Edit</button>{" "}
+                <button onClick={() => handleDelete(book)}>Delete</button>
+              </>
+            )}
           </li>
         ))}
       </ul>
     </div>
   );
 }
+
 
 export default Books;

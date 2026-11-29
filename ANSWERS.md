@@ -74,3 +74,16 @@ Before updating DELETE, the book was deleted without any error, the page updated
 
 In this case the user should see a clear message that the book has a loan and cannot be deleted, and the book should stay in the list. To do this, I fixed the code so that the book is removed from the list only after the API has really deleted it.
 
+## EX 6
+
+## Question: What's the difference between PUT and PATCH? What happens with PUT if the client forgets to send genre? And with PATCH?
+
+PUT replaces the whole object
+PATCH is a partial up date so it modifies only the parts selected.
+With PUT, a missing filed is an error. In Insomnia the API answered 400 and a message that genre is missing.
+With PATCH, a missing fild is fine, the book keeps its old genre.(There is no Patch in this project).
+
+
+## Question: Why does the edit form fit PUT better than PATCH? Can you think of a button on the page where PATCH would fit better?
+
+The edit form always has all the fields filled in, so replacing the whole book is the best choice. PATCH would need to be a one button per field,perhaps it would work better to update a if a loan is returned.
