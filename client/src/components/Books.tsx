@@ -119,7 +119,9 @@ function Books() {
 
   return (
     <div className="container">
-      <h2>{books.length} books in the library</h2>
+      <h2>{books.length} books available</h2>
+      <h2>ADD YOUR BOOK HERE</h2>
+
       <form onSubmit={handleSubmit}>
          <div>
           <input placeholder="Title"
@@ -167,10 +169,10 @@ function Books() {
         <button type="submit"> Add book</button>
       </form>
 
-      <h2>{books.length} books in the library</h2>
+      <h2>TITLES AVAILABLE</h2>
       <ul>{books.map((book) => (
           <li key={book.id}> {editingId === book.id ? (
-            <div>
+            <div className="edit-form">
               <input
                 value={editTitle}
                 onChange={(event) => setEditTitle(event.target.value)}
@@ -208,17 +210,22 @@ function Books() {
                   ))}
               </select> {editErrors.author_id && (
                   <p style={{ color: "red" }}>{editErrors.author_id[0]}</p>
-                )}
-
+              )}
+              <div className="book-btn">
                 <button type="button" onClick={() => handleSave(book.id)}>Save</button>{" "}
                 <button type="button" onClick={handleCancel}>Cancel</button>
+              </div>
             </div>
             ) : (
-              <>
-                {book.title} by {book.Author?.name} ({book.published_year}){" "}
-                <button onClick={() => handleEdit(book)}>Edit</button>{" "}
-                <button onClick={() => handleDelete(book)}>Delete</button>
-              </>
+              <div className="book-row">
+                <span>
+                 {book.title} by {book.Author?.name} ({book.published_year})
+                </span>
+                <div className="book-btn">
+                  <button onClick={() => handleEdit(book)}>Edit</button>
+                  <button className="delete" onClick={() => handleDelete(book)}>Delete</button>
+                </div>
+             </div>
             )}
           </li>
         ))}

@@ -15,8 +15,8 @@ function Authors() {
   }, []);
 
   return (
-    <div>
-      <h2>Authors</h2>
+    <div className="authors">
+      <h2>{authors.length} Authors</h2>
       <ul>
         {authors.map((author) => (
           <li key={author.id}>{author.name}</li>
