@@ -27,3 +27,22 @@ The same request worked in Insomnia because doesnt have the browser's CORS secur
 We specify origin: "http://localhost:5173" because it allows only our frontend development server to communicate with the backend.Allowing every origin (*) would mean that any website could make a requests to our API, which is less secure.
 
 When putting the frontend online, we need to replace the localhost address with the actual deployed frontend URL.
+
+## Ex 3
+
+## Question: Why does React need a key on every item in a list? Why is book.id a better key than the index, especially once you can delete books?
+
+React needs a key to identify each item in a list and keep track of changes when items are modified. Using book.id is better than using the index because every book has a unique ID.
+
+## Question: Explain in your own words what useState and useEffect do in this component. What would happen if you removed the empty array [] from useEffect?
+
+`useState` is used to store and manage data in a React component. In my project, I use it to save the books and authors fetched from the API. When the data changes, React updates the page to display the new info.
+
+`useEffect` is used to run code when a component loads or when certain values change. In my project, I use it to fetch the books and authors when the page first loads.
+
+If I remove the empty array [], useEffect will run after every render. Since fetching data updates the state and causes another render, this can create an infinite loop of API requests.
+
+
+
+
+

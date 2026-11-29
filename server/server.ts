@@ -1,12 +1,13 @@
 import "dotenv/config";
 import express, { Request, Response } from "express";
 import cors from "cors";
+import { ForeignKeyConstraintError } from "sequelize";
 import sequelize from "./sequelize";
 import Author from "./models/author";
 import Book from "./models/book";
 import Member from "./models/member";
 import Loan from "./models/loan";
-import { ForeignKeyConstraintError } from "sequelize";
+
 
 Author.hasMany(Book, { foreignKey: "author_id" });
 Book.belongsTo(Author, { foreignKey: "author_id" });
