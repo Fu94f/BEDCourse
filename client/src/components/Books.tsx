@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import axios from "axios";
 import { z } from "zod";
-import { bookFormSchema } from "../src/schema";
-import type { Book, Author } from "../types";
+import { bookFormSchema } from "../schema";
+import type { Book, Author } from "../../types";
 
 
 function Books() {
@@ -24,35 +24,43 @@ function Books() {
     setAuthors(response.data);
   };
 
-  const handleSubmit = async (event: React.FormEvent) => {
-  event.preventDefault();
-
-  const result = bookFormSchema.safeParse({
-    title,
-    genre,
-    published_year: publishedYear,
-    author_id: authorId,
-  });
-
-  if (!result.success) {
-    setErrors(z.flattenError(result.error).fieldErrors);
-    return;
-  }
-
-  setErrors({});
-  await axios.post("http://localhost:3000/books", result.data);
-  await fetchBooks();
-  setTitle("");
-  setGenre("");
-  setPublishedYear("");
-  setAuthorId("");
-};
-
-
   useEffect(() => {
     fetchBooks();
     fetchAuthors();
   }, []);
+
+  const handleSubmit = async (event: React.FormEvent) => {
+    event.preventDefault();
+
+    const result = bookFormSchema.safeParse({
+      title,
+      genre,
+      published_year: publishedYear,
+      author_id: authorId,
+    });
+
+    if (!result.success) {
+     setErrors(z.flattenError(result.error).fieldErrors);
+     return;
+    }
+
+    setErrors({});
+    await axios.post("http://localhost:3000/books", result.data);
+    await fetchBooks();
+    setTitle("");
+    setGenre("");
+    setPublishedYear("");
+    setAuthorId("");
+
+  };
+
+  const handleDelete = async (book: Book) => {
+    if (!window.confirm(`Are you sure you want to delete "${book.title}" by ${book.Author?.name} ?`)) {
+     return;
+    }
+    await axios.delete(`http://localhost:3000/books/${book.id}`);
+    setBooks(books.filter((b) => b.id !== book.id));
+  };
 
 
   return (
@@ -110,7 +118,8 @@ function Books() {
       <ul>
         {books.map((book) => (
           <li key={book.id}>
-            {book.title} by {book.Author?.name} ({book.published_year})
+            {book.title} by {book.Author?.name} ({book.published_year}){" "}
+            <button onClick={() => handleDelete(book)}>Delete</button>
           </li>
         ))}
       </ul>

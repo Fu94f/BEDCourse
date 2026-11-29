@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import axios from "axios";
-import type { Author } from "../types";
+import type { Author } from "../../types";
 
 function Authors() {
   const [authors, setAuthors] = useState<Author[]>([]);

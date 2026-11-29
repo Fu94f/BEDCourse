@@ -1,6 +1,6 @@
 
-import Books from "../components/Books";
-import Authors from "../components/Authors"
+import Books from "./components/Books";
+import Authors from "./components/Authors"
 
 function App() {
   return (
