@@ -154,12 +154,52 @@ describe('E2 · POST /api/menu', () => {
     expect(res.body.issues).not.toHaveProperty('category')
     expect(res.body.issues).not.toHaveProperty('price')
   })
-
-
-
-
 })
 
 describe('E3 · GET /api/menu with filters', () => {
-  it.todo('filters by category')
+  it('filters by category', async () => {
+    const res = await request(app).get('/api/menu').query({ category: 'MAIN' })
+
+    expect(res.status).toBe(200)
+    expect(res.body).toHaveLength(2)
+    expect(res.body.every((dish: { category: string }) => dish.category === 'MAIN')).toBe(true)
+  })
+
+  it('filters by vegetarian', async () => {
+    const res = await request(app).get('/api/menu').query({ vegetarian: 'true' })
+
+    expect(res.status).toBe(200)
+    expect(res.body).toHaveLength(2)
+    expect(res.body.every((dish: { vegetarian: boolean }) => dish.vegetarian === true)).toBe(true)
+  })
+
+  it('filters by category and vegetarian', async () => {
+    const res = await request(app).get('/api/menu').query({  category: 'MAIN', vegetarian: 'true' })
+
+    expect(res.status).toBe(200)
+    expect(res.body).toHaveLength(1)
+    expect(res.body.every((dish: { category: string; vegetarian: boolean }) => dish.category === 'MAIN' && dish.vegetarian === true)).toBe(true)
+  })
+
+  it('returns 200 with an empty list when nothing matches', async () => {
+    const res = await request(app).get('/api/menu').query({ category: 'STARTER', vegetarian: 'true' })
+
+    expect(res.status).toBe(200)
+    expect(res.body).toEqual([])
+  })
+
+  it('returns 400 for an invalid category filter', async () => {
+    const res = await request(app).get('/api/menu').query({ category: 'SNACK' })
+
+    expect(res.status).toBe(400)
+    expect(res.body.issues).toHaveProperty('category')
+  })
+
+  it('returns 400 for an invalid vegeterian filter', async () => {
+    const res = await request(app).get('/api/menu').query({ vegetarian: 'yes' })
+
+    expect(res.status).toBe(400)
+    expect(res.body.issues).toHaveProperty('vegetarian')
+  })
+  
 })
