@@ -4,6 +4,7 @@ import axios from "axios";
 const Profile = () => {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [message, setMessage] = useState("");
 
   useEffect(() => {
     const fetchProfile = async () => {
@@ -18,8 +19,23 @@ const Profile = () => {
         setLoading(false);
       }
     };
+
     fetchProfile();
   }, []);
+  
+  const fetchSecureData = async() => {
+      try {
+        const response = await axios.get("http://localhost:3000/secure-data", {
+          withCredentials: true,
+        });
+        setMessage(response.data.message);
+      } catch (error) {
+        setMessage("Login to get the data")
+      }
+    };
+
+
+
   if (loading) return (
     <div >
       {/* name */}
@@ -47,11 +63,13 @@ const Profile = () => {
           style={{ width: 80, borderRadius: "50%" }}
         />
       )}
+       <div>
+        <button onClick={ fetchSecureData}>Fetch secure data</button><p>{message}</p>
+      </div>
       <div>
         <button onClick={() => { window.location.href = "http://localhost:3000/logout";}}>Logout</button>
       </div>
-
-
+     
     </div>
   );
 };

@@ -28,13 +28,12 @@ app.get("/profile", requiresAuth(), (req, res) => {
   }
 });
 
-// Protected route
-// app.get("/secure-data", verifyToken, (req, res) => {
-//   res.json({
-//     message: "This is protected data",
-//     user: req.user, // Decoded token info
-//   });
-// });
+app.get("/secure-data", requiresAuth(), (req, res) => {
+  res.json({
+    message: "This is protected data",
+    user: req.oidc.user,
+  });
+});
 
 const PORT = process.env.PORT || 5001;
 app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
