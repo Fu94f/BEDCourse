@@ -20,18 +20,38 @@ const Profile = () => {
     };
     fetchProfile();
   }, []);
-  if (loading) return <p>Loading ...</p>;
+  if (loading) return (
+    <div >
+      {/* name */}
+      <div style={{ width: 200, height: 30, backgroundColor: "#646cff", margin: "0 auto 16px"}} />
+
+      {/* email */}
+      <div style={{ width: 260, height: 30, backgroundColor: "#646cff", margin: "0 auto 16px"}} />
+
+      {/*img */}
+      <div style={{ width: 80, height: 80, backgroundColor: "#646cff", borderRadius: "50%",margin: "0 auto"  }} />
+    </div>
+
+  )
+  
   if (!user) return <p>Not logged in.</p>;
   return (
     <div>
       <h2>Hello {user.given_name || user.name}</h2>
+      <h2>{user.email}</h2>
+
       {user.picture && (
         <img
           src={user.picture}
           alt={user.name}
-          style={{ width: 80, borderRadius: "50" }}
+          style={{ width: 80, borderRadius: "50%" }}
         />
       )}
+      <div>
+        <button onClick={() => { window.location.href = "http://localhost:3000/logout";}}>Logout</button>
+      </div>
+
+
     </div>
   );
 };
